@@ -197,58 +197,13 @@ namespace RD_PowerMorph_Generator.Controllers {
                     var presetList = xmlDoc.Descendants("Preset");
 
                     foreach (var preset in presetList) {
-                        string? presetName = preset.Attribute("name")!.Value;
-                        if (string.IsNullOrEmpty(presetName)) {
+                        var entry = TemplatesIniBuilder.BuildTemplateEntry(preset, sizeFilter, deviation);
+                        if (entry == null) {
                             continue;
                         }
 
-                        var sliderList = preset.Descendants("SetSlider").Where(slider => slider.Attribute("size")?.Value?.ToLower() == sizeFilter.ToLower()).ToList();
-                        if (sliderList.Count == 0) {
-                            continue;
-                        }
-
-                        templatesFile.Write($"{presetName}=");
-                        List<string> sliderDataList = new List<string>();
-
-                        foreach (var slider in sliderList) {
-                            string? sliderName = slider.Attribute("name")?.Value;
-                            if (string.IsNullOrEmpty(sliderName)) {
-                                continue;
-                            }
-
-                            if (!double.TryParse(slider.Attribute("value")?.Value, out double value)) {
-                                continue;
-                            }
-
-                            // Apply deviation:
-                            double val_dev_neg = value - deviation;
-                            double val_dev_pos = value + deviation;
-
-                            val_dev_neg = Math.Max(Math.Min(val_dev_neg, 100), 0);
-                            val_dev_pos = Math.Max(Math.Min(val_dev_pos, 100), 0);
-
-                            string sliderData;
-                            if (Math.Abs(deviation) < 0.001) {
-                                // No deviation:
-                                double v = value / 100.0;
-                                sliderData = $"{sliderName}@{v}";
-                            } else {
-                                // With deviation, val range:
-                                double val_neg_normalized = val_dev_neg / 100.0;
-                                double val_pos_normalized = val_dev_pos / 100.0;
-                                sliderData = $"{sliderName}@{val_neg_normalized}:{val_pos_normalized}";
-                            }
-
-                            sliderDataList.Add(sliderData);
-                        }
-
-                        if (sliderDataList.Count == 0) {
-                            continue;
-                        }
-
-                        // write:
-                        templatesFile.WriteLine(string.Join(", ", sliderDataList));
-                        progress.Report(presetName);
+                        templatesFile.WriteLine(entry.Value.Line);
+                        progress.Report(entry.Value.PresetName);
                     }
                 }
             }
@@ -284,20 +239,12 @@ namespace RD_PowerMorph_Generator.Controllers {
                         var presetName = parts[0].Trim();
                         var slidersPart = parts[1];
 
-                        var presetXml = FindPresetXmlByName(presetName);
-                        if (presetXml == null) {
+                        var presetElement = FindPresetElementByName(presetName);
+                        if (presetElement == null) {
                             // not found, keep it as-is:
                             updatedTemplatesData.Add(line);
-                            // continue;
                         } else {
-                            var presetSliders = ParsePresetSliders(presetXml, sizeFilter);
-                            var adjustedSliders = ComputeAdjustedSliders(presetSliders, defaultSliders);
-
-                            // Build updated sliders line:
-                            var sliderEntries = adjustedSliders.Select(s => $"{s.Key}@{s.Value:0.##}");
-                            var updatedSlidersLine = $"{presetName}={string.Join(", ", sliderEntries)}";
-
-                            updatedTemplatesData.Add(updatedSlidersLine);
+                            updatedTemplatesData.Add(TemplatesIniBuilder.BuildAdjustedTemplateLine(presetName, presetElement, defaultSliders, sizeFilter));
                         }
                     }
 
@@ -312,59 +259,16 @@ namespace RD_PowerMorph_Generator.Controllers {
             }
         }
 
-        // Helper - parse sliders from a preset XML:
-        private Dictionary<string, double> ParsePresetSliders(XDocument presetXml, string sizeFilter) {
-            var sliders = new Dictionary<string, double>();
-            var presetElement = presetXml.Descendants("Preset").FirstOrDefault();
-            if (presetElement == null) {
-                return sliders;
-            }
-
-            var sliderElements = presetElement.Descendants("SetSlider");
-            if (!string.IsNullOrEmpty(sizeFilter)) {
-                sliderElements = sliderElements.Where(s => s.Attribute("size")?.Value?.Equals(sizeFilter, StringComparison.OrdinalIgnoreCase) == true);
-            }
-
-            foreach (var slider in sliderElements) {
-                string sliderName = slider.Attribute("name")?.Value!;
-                if (string.IsNullOrEmpty(sliderName)) {
-                    continue;
-                }
-
-                if (double.TryParse(slider.Attribute("value")?.Value, out double sliderValue)) {
-                    sliders[sliderName] = sliderValue;
-                }
-            }
-
-            return sliders;
-        }
-
-        // Helper - find preset XML by name:
-        private XDocument? FindPresetXmlByName(string presetName) {
+        // Helper - find preset element by name:
+        private XElement? FindPresetElementByName(string presetName) {
             foreach (var xmlDoc in _bodyXmls) {
                 var presetElement = xmlDoc.Descendants("Preset").FirstOrDefault(p => p.Attribute("name")?.Value == presetName);
                 if (presetElement != null) {
-                    return new XDocument(presetElement);
+                    return presetElement;
                 }
             }
 
             return null;
-        }
-
-        // Compute adjusted sliders:
-        private Dictionary<string, double> ComputeAdjustedSliders(Dictionary<string, double> presetSliders, Dictionary<string, double> defaultSliders) {
-            var adjustedSliders = new Dictionary<string, double>();
-            var sliderNames = new HashSet<string>(presetSliders.Keys.Concat(defaultSliders.Keys));
-
-            foreach (var sliderName in sliderNames) {
-                presetSliders.TryGetValue(sliderName, out double presetValue);
-                defaultSliders.TryGetValue(sliderName, out double defaultValue);
-
-                double adjustedValue = (presetValue - defaultValue) / 100.0;
-                adjustedSliders[sliderName] = adjustedValue;
-            }
-
-            return adjustedSliders;
         }
     }
 }

@@ -152,7 +152,7 @@ namespace RD_PowerMorph_Generator
             if (string.IsNullOrEmpty(deviationText)) {
                 deviation = 0.0; // empty
 
-            } else if (!double.TryParse(deviationText, out deviation)) {
+            } else if (!InvariantNumber.TryParse(deviationText, out deviation)) {
                 MessageBox.Show("Uh-oh, something went wrong when getting deviation values...", "E1: Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
