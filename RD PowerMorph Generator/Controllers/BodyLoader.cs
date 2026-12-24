@@ -107,8 +107,8 @@ namespace RD_PowerMorph_Generator.Controllers {
 
             var presetElement = _targetBodyXml?.Descendants("Preset").FirstOrDefault();
             var sliders = presetElement?.Descendants("SetSlider")
-                .Where(slider => double.TryParse(slider.Attribute("value")?.Value, out _))
-                .ToDictionary(slider => slider.Attribute("name")?.Value!, slider => double.Parse(slider.Attribute("value")?.Value!));
+                .Where(slider => InvariantNumber.TryParse(slider.Attribute("value")?.Value, out _))
+                .ToDictionary(slider => slider.Attribute("name")?.Value!, slider => InvariantNumber.Parse(slider.Attribute("value")?.Value));
 
             return sliders!;
         }
@@ -126,10 +126,10 @@ namespace RD_PowerMorph_Generator.Controllers {
                         .Where(slider => slider.Attribute("size")?.Value?.Equals(sizeFilter, StringComparison.OrdinalIgnoreCase) == true);
 
                     var sliders = sliderElements
-                        .Where(slider => double.TryParse(slider.Attribute("value")?.Value, out _))
+                        .Where(slider => InvariantNumber.TryParse(slider.Attribute("value")?.Value, out _))
                         .ToDictionary(
                             slider => slider.Attribute("name")?.Value!,
-                            slider => double.Parse(slider.Attribute("value")?.Value!)
+                            slider => InvariantNumber.Parse(slider.Attribute("value")?.Value)
                         );
 
                     presetsDict[presetName] = sliders;

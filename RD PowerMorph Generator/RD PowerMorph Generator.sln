@@ -5,6 +5,8 @@ VisualStudioVersion = 17.11.35327.3
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RD PowerMorph Generator", "RD PowerMorph Generator.csproj", "{76C7A258-5FBF-4065-955D-FD5FDDAB0370}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RD PowerMorph Generator.Tests", "..\RD PowerMorph Generator.Tests\RD PowerMorph Generator.Tests.csproj", "{5651E1BA-D960-4DAF-80E2-D8B18C9C3663}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +17,10 @@ Global
 		{76C7A258-5FBF-4065-955D-FD5FDDAB0370}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{76C7A258-5FBF-4065-955D-FD5FDDAB0370}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{76C7A258-5FBF-4065-955D-FD5FDDAB0370}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5651E1BA-D960-4DAF-80E2-D8B18C9C3663}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5651E1BA-D960-4DAF-80E2-D8B18C9C3663}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5651E1BA-D960-4DAF-80E2-D8B18C9C3663}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5651E1BA-D960-4DAF-80E2-D8B18C9C3663}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
