@@ -35,6 +35,8 @@ Like this project? Here’s how you can help:
 - **Donate**: [Buy dev a coffee](https://ko-fi.com/rubberduck01) ☕. Every bit helps, thanks a bunch! 💚
 
 ## 📋 Changelog
+- v1.1.1: Fixed generated and patched templates using comma decimal separators on non-English systems. 🐛
+- v1.1.0: Upgraded the application to .NET 10 LTS. 🚀
 - v1.0.0: Initial release! 🎉
 
 [View Full Changelog](https://github.com/RubberDuck01/fo4-powermorph-generator/wiki/Changelog)
